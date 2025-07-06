@@ -27,9 +27,7 @@ public class LoginInterceptor implements HandlerInterceptor {
         }
         //5.存在，转换成UserDTO保存用户信息到ThreadLocal'
 
-        UserDTO userDTO = UserConvertor.toDTO((User) user);
-
-        UserHolder.saveUser(userDTO);
+        UserHolder.saveUser((UserDTO)user);
         //6.放行
         return true;
     }
