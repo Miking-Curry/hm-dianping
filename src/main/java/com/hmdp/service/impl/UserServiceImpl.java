@@ -53,7 +53,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         //4.保存验证码到redis
         stringRedisTemplate.opsForValue().set(LOGIN_CODE_KEY+phone,code,LOGIN_CODE_TTL, TimeUnit.MINUTES);
         //5.发送验证码
-        log.debug("发送短信验证码成功，验证码为:{}",code);
+        log.debug("发送短信验证码成功，验证码为:  {}",code);
         //返回ok
         return Result.ok();
     }
@@ -84,6 +84,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         //7.保存用户信息到redis中
         //7.1随机生成token，作为登录令牌
         String token = UUID.randomUUID().toString();
+        String tokenKey = LOGIN_USER_KEY + token;
         //  7.2将User对象转换成HashMap储存
         UserDTO userDTO = BeanUtil.copyProperties(user, UserDTO.class);
         Map<String, Object> userMap = BeanUtil.beanToMap(userDTO,new HashMap<>(),
@@ -91,8 +92,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
                         .setIgnoreNullValue(true)
                         .setFieldValueEditor((fieldName,fieldValue) -> fieldValue.toString()));
         //7.3存储
-        String tokenKey = LOGIN_USER_KEY + token;
-        stringRedisTemplate.opsForHash().putAll(tokenKey+ token,userMap);
+        stringRedisTemplate.opsForHash().putAll(tokenKey,userMap);
         //7.4设置token的有效期
         stringRedisTemplate.expire(tokenKey,LOGIN_USER_TTL,TimeUnit.MINUTES);
         //8.返回token
