@@ -19,4 +19,6 @@ public interface IBlogService extends IService<Blog> {
     Result queryById(Long id);
 
     Result likeBlok(Long id);
+
+    Result queryBlogLikes(Long id);
 }
