@@ -66,7 +66,22 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
 
     @PostConstruct
     private void init(){
+        // 初始化Stream和消费者组
+        initStreamAndConsumerGroup();
         SECKILL_ORDER_EXECUTOR.submit(new VoucherOrderHandler());
+    }
+    /**
+     * 初始化Stream和消费者组
+     */
+    private void initStreamAndConsumerGroup() {
+        String queueName = "stream.orders";
+        try {
+            // 尝试创建消费者组
+            stringRedisTemplate.opsForStream().createGroup(queueName, "g1");
+        } catch (Exception e) {
+            // 如果组已经存在或其他异常，记录日志
+            log.debug("Stream或消费者组已存在或创建失败: {}", e.getMessage());
+        }
     }
 
     private class VoucherOrderHandler implements Runnable{
